@@ -1252,7 +1252,7 @@ class ChatSession(val id: String, val dir: File, private val app: Context) {
 object ChatRunner {
     private val prefix get() = TermuxConstants.TERMUX_PREFIX_DIR_PATH
 
-    private const val RUNNER = """#!/data/data/com.termux/files/usr/bin/sh
+    private const val RUNNER = """#!/data/data/new.termux/files/usr/bin/sh
 # NewTermux chat runner: feeds in.jsonl to Claude Code and appends its events to out.jsonl.
 D="${'$'}1"
 OFF="${'$'}{2:-0}"

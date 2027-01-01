@@ -53,9 +53,9 @@ android {
 
         buildConfigField "String", "TERMUX_PACKAGE_VARIANT", "\"" + project.ext.packageVariant + "\"" // Used by TermuxApplication class
 
-        applicationId "com.termux"
-        manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.termux"
-        manifestPlaceholders.TERMUX_APP_NAME = "NewTermux"
+        applicationId "new.termux"
+        manifestPlaceholders.TERMUX_PACKAGE_NAME = "new.termux"
+        manifestPlaceholders.TERMUX_APP_NAME = "NewTermux NT"
         manifestPlaceholders.TERMUX_API_APP_NAME = "Termux:API"
         manifestPlaceholders.TERMUX_BOOT_APP_NAME = "Termux:Boot"
         manifestPlaceholders.TERMUX_FLOAT_APP_NAME = "Termux:Float"
@@ -207,7 +207,6 @@ def downloadBootstrap(String arch, String expectedChecksum, String version) {
 
     def localUrl = "src/main/cpp/bootstrap-" + arch + ".zip"
     def file = new File(projectDir, localUrl)
-    /*
     if (file.exists()) {
         def buffer = new byte[8192]
         def input = new FileInputStream(file)
@@ -225,7 +224,6 @@ def downloadBootstrap(String arch, String expectedChecksum, String version) {
             file.delete()
         }
     }
-    */
 
     def remoteUrl = "https://github.com/termux/termux-packages/releases/download/bootstrap-2026.02.12-r1%2Bapt.android-7/bootstrap-" + arch + ".zip"
     logger.quiet("Downloading " + remoteUrl + " ...")

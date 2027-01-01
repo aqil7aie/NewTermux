@@ -103,10 +103,10 @@ class ModernHost(private val activity: TermuxActivity) {
 
     companion object {
         /** Installs Claude Code inside proot-distro Ubuntu. NT_DISTRO / NT_NO_LOGIN are for testing. */
-        private val SETUP_SCRIPT = """#!/data/data/com.termux/files/usr/bin/bash
+        private val SETUP_SCRIPT = """#!/data/data/new.termux/files/usr/bin/bash
 # NewTermux: install Claude Code inside proot-distro Ubuntu, then sign in.
 D="${'$'}{NT_DISTRO:-ubuntu}"
-P=/data/data/com.termux/files/usr
+P=/data/data/new.termux/files/usr
 set -e
 echo "== Claude setup (Ubuntu container: ${'$'}D) =="
 if ! command -v proot-distro >/dev/null 2>&1; then

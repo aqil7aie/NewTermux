@@ -815,11 +815,11 @@ private fun openAbout(context: Context) {
 private fun runBackup(context: Context, uri: Uri, full: Boolean): String? {
     return try {
         val cmd = if (full) arrayOf(
-            "/data/data/com.termux/files/usr/bin/tar", "-zcf", "-",
-            "-C", "/data/data/com.termux/files", "./home", "./usr",
+            "/data/data/new.termux/files/usr/bin/tar", "-zcf", "-",
+            "-C", "/data/data/new.termux/files", "./home", "./usr",
         ) else arrayOf(
-            "/data/data/com.termux/files/usr/bin/tar", "-zcf", "-",
-            "-C", "/data/data/com.termux/files/home", ".",
+            "/data/data/new.termux/files/usr/bin/tar", "-zcf", "-",
+            "-C", "/data/data/new.termux/files/home", ".",
         )
         val p = Runtime.getRuntime().exec(cmd)
         p.inputStream.use { input ->
@@ -849,11 +849,11 @@ private fun runRestore(context: Context, fileUri: Uri, full: Boolean): String? {
             fileUri.path ?: return "Invalid path"
         }
         val p = if (full) Runtime.getRuntime().exec(arrayOf(
-            "/data/data/com.termux/files/usr/bin/tar", "-zxvf", filePath,
-            "-C", "/data/data/com.termux/files", "--recursive-unlink", "--preserve-permissions",
+            "/data/data/new.termux/files/usr/bin/tar", "-zxvf", filePath,
+            "-C", "/data/data/new.termux/files", "--recursive-unlink", "--preserve-permissions",
         )) else Runtime.getRuntime().exec(arrayOf(
-            "/data/data/com.termux/files/usr/bin/tar", "-zxvf", filePath,
-            "-C", "/data/data/com.termux/files/home",
+            "/data/data/new.termux/files/usr/bin/tar", "-zxvf", filePath,
+            "-C", "/data/data/new.termux/files/home",
         ))
         val errText = readStream(p.errorStream)
         val exit = p.waitFor()
