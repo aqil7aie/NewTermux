@@ -2,7 +2,7 @@
 
 <!DOCTYPE resources [
     <!ENTITY TERMUX_PACKAGE_NAME "new.termux">
-    <!ENTITY TERMUX_APP_NAME "NewTermux NT">
+    <!ENTITY TERMUX_APP_NAME "NewTermux">
     <!ENTITY TERMUX_API_APP_NAME "NewTermux:API">
     <!ENTITY TERMUX_BOOT_APP_NAME "NewTermux:Boot">
     <!ENTITY TERMUX_FLOAT_APP_NAME "NewTermux:Float">
