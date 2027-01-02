@@ -17,3 +17,15 @@ if adb logcat -d | grep -A5 'FATAL EXCEPTION' | grep -q 'new.termux'; then
   adb logcat -d | tail -120; exit 1
 fi
 echo NT-SMOKE-OK
+# Real package install: apt passes a --recursive directory of .deb files;
+# the dpkg wrapper must rewrite every one to the new.termux prefix.
+# gdbm+libcrypt are the exact packages that failed on Aqeel's phone.
+for i in $(seq 1 36); do
+  if adb shell run-as new.termux ls files/usr/bin/bash >/dev/null 2>&1; then echo BOOTSTRAP-READY; break; fi
+  sleep 5
+done
+adb shell run-as new.termux ls files/usr/bin/dpkg.real || exit 1
+adb shell "run-as new.termux sh -c 'export HOME=/data/data/new.termux/files/home; export PREFIX=/data/data/new.termux/files/usr; export PATH=\$PREFIX/bin:\$PATH; export LD_LIBRARY_PATH=\$PREFIX/lib; cd \$HOME; timeout 180 \$PREFIX/bin/apt -o Dir::Bin::gpgv=\$PREFIX/bin/gpgv update > \$HOME/apt-test.log 2>&1; timeout 300 \$PREFIX/bin/apt -o Dir::Bin::gpgv=\$PREFIX/bin/gpgv install -y gdbm libcrypt >> \$HOME/apt-test.log 2>&1; echo APT-EXIT=\$? >> \$HOME/apt-test.log; ls -l \$PREFIX/lib/libgdbm.so \$PREFIX/lib/libcrypt.so >> \$HOME/apt-test.log 2>&1; cat \$HOME/apt-test.log'" | tee /tmp/nt-apt-test.log
+grep -q "Permission denied" /tmp/nt-apt-test.log && { echo NT-APT-FAIL; exit 1; }
+grep -q "libgdbm.so" /tmp/nt-apt-test.log || { echo NT-APT-FAIL; exit 1; }
+echo NT-APT-OK

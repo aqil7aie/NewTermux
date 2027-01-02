@@ -22,31 +22,58 @@ zout.close()
 # paths; rewrite each .deb (paths + same-length content patch) before dpkg
 # sees it, so pkg/apt installs land under new.termux prefix.
 WRAPPER = rb"""#!/data/data/new.termux/files/usr/bin/bash
-# NewTermux NT: rewrite com.termux .deb payloads to new.termux, then real dpkg.
+# NewTermux NT dpkg wrapper v2: rewrite com.termux .deb payloads to
+# new.termux, then run real dpkg.
+# v2 fix: apt passes a DIRECTORY with --recursive (apt-dpkg-install-XXXXXX
+# holding numbered .deb files), not individual .deb arguments, so v1 never
+# saw the packages and dpkg unpacked com.termux paths -> Permission denied.
 PREFIX=/data/data/new.termux/files/usr
+LOG="$PREFIX/tmp/nt-dpkg.log"
+
+rewrite_deb() {
+  # $1 = path to .deb; echoes path dpkg should use (patched copy or original)
+  local a="$1" tmp
+  tmp=$(mktemp -d "$PREFIX/tmp/nt-deb.XXXXXX" 2>/dev/null || mktemp -d) || { echo "$a"; return; }
+  if "$PREFIX/bin/dpkg-deb" --raw-extract "$a" "$tmp/root" 2>>"$LOG"; then
+    if [ -d "$tmp/root/data/data/com.termux" ]; then
+      mv "$tmp/root/data/data/com.termux" "$tmp/root/data/data/new.termux" 2>>"$LOG"
+    fi
+    find "$tmp/root" -type f -print0 | while IFS= read -r -d '' f; do
+      if grep -q 'com\.termux' "$f" 2>/dev/null; then
+        sed -i 's/com\.termux/new.termux/g' "$f" 2>/dev/null || true
+      fi
+    done
+    find "$tmp/root" -type l -print0 | while IFS= read -r -d '' l; do
+      target=$(readlink "$l")
+      case "$target" in
+        *com.termux*) ln -sf "${target//com.termux/new.termux}" "$l" ;;
+      esac
+    done
+    if "$PREFIX/bin/dpkg-deb" --build "$tmp/root" "$tmp/patched.deb" >>"$LOG" 2>&1; then
+      echo "$tmp/patched.deb"
+      return
+    fi
+    echo "nt-dpkg: rebuild failed for $a" >>"$LOG"
+  else
+    echo "nt-dpkg: raw-extract failed for $a" >>"$LOG"
+  fi
+  echo "$a"
+}
+
 args=()
 for a in "$@"; do
   if [[ "$a" == *.deb && -f "$a" ]]; then
-    tmp=$(mktemp -d "$PREFIX/tmp/nt-deb.XXXXXX" 2>/dev/null || mktemp -d)
-    if "$PREFIX/bin/dpkg-deb" --raw-extract "$a" "$tmp/root" 2>/dev/null; then
-      if [ -d "$tmp/root/data/data/com.termux" ]; then
-        mv "$tmp/root/data/data/com.termux" "$tmp/root/data/data/new.termux"
+    a=$(rewrite_deb "$a")
+  elif [[ -d "$a" ]]; then
+    # apt --recursive directory: rewrite every .deb inside, in place,
+    # keeping the same filename apt/dpkg expect.
+    for deb in "$a"/*.deb; do
+      [ -f "$deb" ] || continue
+      patched=$(rewrite_deb "$deb")
+      if [[ "$patched" != "$deb" ]]; then
+        cp -f "$patched" "$deb" 2>>"$LOG" || echo "nt-dpkg: in-place copy failed for $deb" >>"$LOG"
       fi
-      find "$tmp/root" -type f -print0 | while IFS= read -r -d '' f; do
-        if grep -q 'com\.termux' "$f" 2>/dev/null; then
-          sed -i 's/com\.termux/new.termux/g' "$f" 2>/dev/null || true
-        fi
-      done
-      find "$tmp/root" -type l -print0 | while IFS= read -r -d '' l; do
-        target=$(readlink "$l")
-        case "$target" in
-          *com.termux*) ln -sf "${target//com.termux/new.termux}" "$l" ;;
-        esac
-      done
-      if "$PREFIX/bin/dpkg-deb" --build "$tmp/root" "$tmp/patched.deb" >/dev/null 2>&1; then
-        a="$tmp/patched.deb"
-      fi
-    fi
+    done
   fi
   args+=("$a")
 done

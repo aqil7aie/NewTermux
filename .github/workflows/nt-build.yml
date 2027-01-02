@@ -41,7 +41,7 @@ jobs:
       - name: Build release APKs
         env:
           TERMUX_PACKAGE_VARIANT: apt-android-7
-          TERMUX_APP_VERSION_NAME: 2.5.0+nt.1
+          TERMUX_APP_VERSION_NAME: 2.5.0+nt.2
           TERMUX_SPLIT_APKS_FOR_RELEASE_BUILDS: '1'
         run: ./gradlew --stacktrace -Dorg.gradle.jvmargs=-Xmx4g assembleRelease
       - name: Verify APK identity
